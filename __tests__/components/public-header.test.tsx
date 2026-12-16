@@ -18,6 +18,7 @@ const mockGetTranslations = vi.fn();
 
 vi.mock('next-intl/server', () => ({
   getTranslations: (ns: string) => mockGetTranslations(ns),
+  getLocale: vi.fn().mockResolvedValue('en'),
   setRequestLocale: vi.fn(),
 }));
 
@@ -100,5 +101,13 @@ describe('PublicHeader — server component', () => {
     const element = await PublicHeader();
     const { container } = render(element as React.ReactElement);
     expect(container.querySelector('header')).toBeInTheDocument();
+  });
+
+  it('links to the featured, projects and contact sections of the home page', async () => {
+    const { default: PublicHeader } = await getPublicHeader();
+    render((await PublicHeader()) as React.ReactElement);
+    const nav = screen.getByRole('navigation');
+    const hrefs = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(['/en#featured', '/en#work', '/en#contact']);
   });
 });

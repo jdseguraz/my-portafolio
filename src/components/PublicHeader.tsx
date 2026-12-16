@@ -2,21 +2,30 @@
  * PublicHeader — Server Component
  * FR-122, FR-123, FR-124, ADR-48
  *
- * Renders the global public header: Logo (left) + LocaleSwitcher + ThemeToggle (right).
+ * Renders the global public header: Logo (left), quick section links (centre),
+ * LocaleSwitcher + ThemeToggle (right). Sticky, so the links are always at hand.
  * Lives inside NextIntlClientProvider in [locale]/layout.tsx so client sub-components
  * (LocaleSwitcher, ThemeToggle) have access to the intl context.
  */
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import Logo from '@/components/Logo';
 import LocaleSwitcher from '@/components/locale-switcher';
 import ThemeToggle from '@/components/theme-toggle';
 
 export default async function PublicHeader() {
   const t = await getTranslations('header');
+  const locale = await getLocale();
 
   return (
-    <header className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-foreground/10">
+    <header className="jd-header">
       <Logo ariaLabel={t('logoAlt')} />
+      {/* Quick links to the home sections. Plain anchors: the browser scrolls to the hash
+          natively on the home page and navigates there from any other page. */}
+      <nav aria-label={t('navLabel')} className="jd-header-nav">
+        <a href={`/${locale}#featured`}>{t('featured')}</a>
+        <a href={`/${locale}#work`}>{t('projects')}</a>
+        <a href={`/${locale}#contact`} className="jd-header-cta">{t('contact')}</a>
+      </nav>
       <div className="flex items-center gap-2 sm:gap-3">
         <LocaleSwitcher />
         <ThemeToggle />

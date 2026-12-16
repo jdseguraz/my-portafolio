@@ -2,7 +2,7 @@
  * Logo — Server Component
  * FR-122, ADR-47
  *
- * Renders the portfolio initials/name as a home link.
+ * Renders the name as a home link, in the hero's condensed poster face.
  * ariaLabel is passed from the parent (PublicHeader) which fetches the translation.
  */
 import { Link } from '@/i18n/navigation';
@@ -16,7 +16,7 @@ export default function Logo({ ariaLabel }: LogoProps) {
     <Link
       href="/"
       aria-label={ariaLabel}
-      className="text-base font-semibold tracking-tight hover:opacity-70 transition-opacity"
+      className="jd-logo"
     >
       David Segura
     </Link>
