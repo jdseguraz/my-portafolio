@@ -1,26 +1,109 @@
 {
   "hero": {
     "title": "David Segura",
-    "tagline": "Designing and building thoughtful digital products."
+    "tagline": "Designing and building thoughtful digital products.",
+    "backdrop": "PORTFOLIO",
+    "greeting": "Hi, I'm",
+    "role": "Software developer & digital products",
+    "kicker": "Software · Web · Automation",
+    "cta": "See projects",
+    "location": "Colombia · Remote",
+    "availability": "Available for new projects",
+    "motto": "One clear idea. Software that delivers it.",
+    "stats": {
+      "projects": "Projects delivered",
+      "techs": "Technologies in use",
+      "live": "Sites in production",
+      "years": "Years of experience"
+    },
+    "whatsappGreeting": "Hi David, I saw your portfolio and I'd like to talk."
   },
   "gallery": {
     "empty": "No projects yet — check back soon.",
-    "heading": "Project gallery",
-    "liveLink": "Open live site",
-    "repoLink": "View source on GitHub"
+    "heading": "Project gallery"
   },
   "project": {
     "visitSite": "Visit site",
-    "viewSource": "View source"
+    "viewSource": "View source",
+    "stack": "Stack",
+    "tags": "Tags",
+    "links": "Links",
+    "images": "Images",
+    "expand": "View full size",
+    "close": "Close",
+    "prev": "Previous image",
+    "next": "Next image"
   },
   "meta": {
     "title": "David Segura — Developer Portfolio",
     "description": "Selected projects and freelance work by David Segura."
   },
   "header": {
-    "logoAlt": "David Segura's portfolio home"
+    "logoAlt": "David Segura's portfolio home",
+    "navLabel": "Sections",
+    "featured": "Featured",
+    "projects": "Projects",
+    "contact": "Get a quote"
   },
   "nav": {
     "backToGallery": "Back to gallery"
+  },
+  "home": {
+    "carousel": "Featured projects",
+    "prev": "Previous project",
+    "next": "Next project",
+    "view": "View project",
+    "allTitle": "Some of my projects",
+    "certsTitle": "Certificates",
+    "certsHours": "hours",
+    "certsOpen": "View certificate",
+    "certsIntro": "These are some of my certificates. Most of what I know I have learned on my own and by building real projects, with more than 4 years of experience developing software.",
+    "servicesTitle": "What I do",
+    "aiTitle": "Software engineering with AI",
+    "aiText": "I hold a degree as a Software Analysis and Development technologist and I am finishing my Software Analysis and Development engineering degree. I use AI as an engineering tool, not a shortcut: I specify before building (Spec-Driven Development), write tests first and review every delivery, keeping technical rigour and authorship of the code. That is what I teach in my mentoring.",
+    "allNote": "Many of my projects are private or belong to clients. These are some I can show."
+  },
+  "tech": {
+    "label": "Technologies used across my projects"
+  },
+  "contact": {
+    "title": "Anything in mind?",
+    "text": "Pick what you need and message me on WhatsApp. I will get back to you.",
+    "cta": "Get a quote",
+    "plans": {
+      "site": {
+        "tag": "To sell",
+        "name": "Website",
+        "desc": "A site that explains what you offer, earns trust and turns visits into customers.",
+        "message": "Hi David, I'd like a quote for a website."
+      },
+      "app": {
+        "tag": "To run",
+        "name": "Web platform",
+        "desc": "Dashboards, client portals and internal tools built around how your business actually works.",
+        "message": "Hi David, I'd like a quote for a web platform."
+      },
+      "auto": {
+        "tag": "To save time",
+        "name": "Automation",
+        "desc": "Repetitive tasks, reports and tools connected so they run without you.",
+        "message": "Hi David, I'd like a quote for an automation."
+      }
+    }
+  },
+  "whatsapp": {
+    "label": "Chat with David on WhatsApp",
+    "cta": "WhatsApp",
+    "greeting": "Hi David, I saw your portfolio and I'd like to talk about a project."
+  },
+  "footer": {
+    "role": "Software developer",
+    "location": "Colombia",
+    "tagline": "Designing and building thoughtful digital products.",
+    "navLabel": "Footer",
+    "socialLabel": "Social",
+    "work": "Projects",
+    "contact": "Get a quote",
+    "rights": "All rights reserved."
   }
 }

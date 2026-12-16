@@ -1,8 +1,3 @@
-// 'server-only' throws at import time outside RSC contexts (ADR-28, DR-02).
-// This mock MUST be the first statement so it is hoisted before any transitive
-// import of a server-only module during test file collection.
-vi.mock('server-only', () => ({}));
-
 import '@testing-library/jest-dom/vitest';
 import { afterEach, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';

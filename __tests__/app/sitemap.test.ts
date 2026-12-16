@@ -8,19 +8,18 @@
  *  - Homepage entries have correct URLs with siteUrl
  *  - Project entries have correct URLs per locale
  *  - All project entries have alternates.languages.en AND .es
- *  - Project entries use updated_at when present
+ *  - Project entries carry a lastModified date
  *  - NEXT_PUBLIC_SITE_URL fallback = 'https://jdseguraz.com'
- *  - export const revalidate = 3600
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // ---------------------------------------------------------------------------
-// Mock getAllPublishedProjects
+// Mock the local project catalog
 // ---------------------------------------------------------------------------
-const mockGetAllPublishedProjects = vi.fn();
+const mockGetAllProjects = vi.fn();
 
-vi.mock('../../src/lib/projects/fetch', () => ({
-  getAllPublishedProjects: () => mockGetAllPublishedProjects(),
+vi.mock('../../src/lib/projects/catalog', () => ({
+  getAllProjects: () => mockGetAllProjects(),
 }));
 
 const mockProjects = [
@@ -48,7 +47,7 @@ async function getSitemap() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockGetAllPublishedProjects.mockResolvedValue(mockProjects);
+  mockGetAllProjects.mockReturnValue(mockProjects);
 });
 
 afterEach(() => {
@@ -136,7 +135,7 @@ describe('sitemap — project entries', () => {
     ).toBe('https://jdseguraz.com/es/projects/anime-app');
   });
 
-  it('project entry uses updated_at as lastModified when present', async () => {
+  it('project entry carries a lastModified date', async () => {
     const { default: sitemap } = await getSitemap();
     const entries = await sitemap();
     const enEntry = entries.find((e) =>
@@ -146,9 +145,3 @@ describe('sitemap — project entries', () => {
   });
 });
 
-describe('sitemap — revalidate export', () => {
-  it('exports revalidate = 3600', async () => {
-    const mod = await getSitemap();
-    expect((mod as unknown as { revalidate?: number }).revalidate).toBe(3600);
-  });
-});

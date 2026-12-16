@@ -2,44 +2,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-/* Belt-and-suspenders responsive layout for the masonry gallery.
-   Pure CSS media queries — independent of Tailwind JIT compilation,
-   which has been observed to miss arbitrary-value breakpoint classes
-   in this codebase (see [[portfolio/grid-breakpoints]]). */
-@media (max-width: 639px) {
-  [data-testid="layout-2col"],
-  [data-testid="layout-3col"] {
-    display: none;
-  }
-}
-@media (min-width: 640px) and (max-width: 1023px) {
-  [data-testid="layout-1col"],
-  [data-testid="layout-3col"] {
-    display: none;
-  }
-  [data-testid="layout-2col"] {
-    display: flex;
-  }
-}
-@media (min-width: 1024px) {
-  [data-testid="layout-1col"],
-  [data-testid="layout-2col"] {
-    display: none;
-  }
-  [data-testid="layout-3col"] {
-    display: flex;
-  }
-}
-
-/* Flexbox min-content override: without this, flex children inherit a
-   min-width of `auto` based on their min-content size, which for cards
-   containing 1200px-wide cover images expands the column past its
-   fair-share, causing asymmetric widths and right-side overflow. */
-[data-testid="layout-2col"] > [data-testid^="col-2-"],
-[data-testid="layout-3col"] > [data-testid^="col-3-"] {
-  min-width: 0;
-}
-
 /* Tailwind v4: dark mode via class strategy (compatible with next-themes attribute="class") */
 @custom-variant dark (&:is(.dark *));
 
@@ -88,3 +50,550 @@ body {
 .dark .hljs-name       { color: #7ee787; }
 .dark .hljs-meta       { color: #8b949e; }
 .dark .hljs-symbol     { color: #79c0ff; }
+
+/* =====================================================================
+   Home sections adapted from the Luna Technologies site, in this
+   portfolio's own look: Geist, light/dark, and the Stellar Monitor medal
+   palette (black #0a0c10, violet #a78bfa, cyan #22d3ee).
+   ===================================================================== */
+:root {
+  --jd-black: #0a0c10;
+  --jd-violet: #a78bfa;
+  --jd-cyan: #22d3ee;
+  --jd-line: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --jd-mute: color-mix(in srgb, var(--foreground) 60%, transparent);
+  --jd-squish: cubic-bezier(.68, -.6, .32, 1.6);
+}
+
+.jd-section { padding-block: clamp(48px, 7vw, 104px) 0; }
+.jd-title {
+  margin: 0 auto clamp(28px, 4vw, 48px); text-align: center; text-transform: uppercase;
+  font: 600 clamp(20px, 2.6vw, 30px)/1.2 var(--font-mono), monospace; letter-spacing: .22em;
+}
+.jd-section-note { max-width: 60ch; margin: -18px auto clamp(24px, 3vw, 36px); padding-inline: 16px; text-align: center; font-size: 15px; line-height: 1.6; color: var(--jd-mute); text-wrap: balance; }
+.jd-title::after { content: ""; display: block; width: 48px; height: 2px; margin: 14px auto 0; background: linear-gradient(90deg, var(--jd-violet), var(--jd-cyan)); }
+
+/* ---- Header: poster-face name, quick links, sticky ------------------- */
+.jd-header {
+  position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: 64px; padding: 0 clamp(16px, 3vw, 40px);
+  background: color-mix(in srgb, var(--background) 78%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--jd-line);
+}
+.jd-logo { font: 400 24px/1 var(--font-display), Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; color: var(--foreground); }
+.jd-logo::after { content: "."; color: #5b5cf6; }
+.jd-logo:hover { opacity: .8; }
+.jd-header-nav { display: none; align-items: center; gap: clamp(16px, 2.4vw, 32px); font-size: 14px; font-weight: 500; }
+.jd-header-nav a { color: var(--jd-mute); text-decoration: none; transition: color .2s; }
+.jd-header-nav a:hover { color: var(--foreground); }
+.jd-header-nav .jd-header-cta { color: #fff; background: #5b5cf6; padding: 8px 14px; }
+.jd-header-nav .jd-header-cta:hover { color: #fff; filter: brightness(1.1); }
+@media (min-width: 640px) { .jd-header-nav { display: flex; } }
+html { scroll-padding-top: 72px; }
+
+/* Theme switch: the new theme grows in as a circle from the toggle (see theme-toggle.tsx);
+   the default cross-fade is turned off so only that reveal plays. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+
+/* ---- First screen: poster hero + technology strip, dark in both themes ---- */
+.jd-fold {
+  /* Light theme: a soft paper white; dark theme: the brand black (below). */
+  --background: #f6f6fa; --foreground: #111318;
+  display: flex; flex-direction: column; background: var(--background); color: var(--foreground);
+  min-height: calc(100svh - 64px); overflow: hidden;
+}
+.dark .jd-fold { --background: #0a0c10; --foreground: #ededed; }
+.jd-hero {
+  --jd-indigo: #5b5cf6;
+  position: relative; flex: 1; width: 100%; max-width: 96rem; margin: 0 auto; isolation: isolate;
+  display: grid; align-items: center; gap: 24px; padding: 28px 20px 12px;
+}
+@media (min-width: 1024px) {
+  .jd-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .85fr); padding: 32px 40px 16px; }
+  /* Light theme shows the white-shirt portrait, dark theme the black-shirt one. */
+.jd-hero-portrait.has-light .jd-portrait-dark { display: none; }
+.dark .jd-hero-portrait.has-light .jd-portrait-dark { display: block; }
+.dark .jd-hero-portrait.has-light .jd-portrait-light { display: none; }
+/* Small texts that sit over the giant word get a backing plate so they stay legible
+   in both themes (kicker, greeting, availability, motto). */
+.jd-hero-kicker, .jd-hero-greeting, .jd-hero-available, .jd-hero-motto {
+  width: fit-content; padding: 5px 10px;
+  background: color-mix(in srgb, var(--background) 84%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.jd-hero-motto { padding: 8px 12px; }
+.jd-hero-left { grid-column: 1; }
+  .jd-hero-right { grid-column: 3; }
+}
+.jd-hero-backdrop {
+  position: absolute; z-index: -2; inset: 4% 0 auto; text-align: center; pointer-events: none; user-select: none;
+  font: 400 clamp(88px, 21vw, 340px)/.82 var(--font-display), Impact, sans-serif; letter-spacing: -.01em;
+  background: linear-gradient(180deg, #6d6bff 0%, #5b3fd9 55%, color-mix(in srgb, #4c1d95 60%, transparent) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; opacity: .92;
+}
+.jd-hero-portrait {
+  position: absolute; z-index: -1; left: 50%; bottom: 0; translate: -50% 0;
+  width: min(46vw, 720px); height: 96%;
+  /* Fade the bottom and the cut shoulders so the figure melts into the page. */
+  mask-image: linear-gradient(#000 72%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(#000 72%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-composite: source-in;
+}
+.jd-hero-left { display: grid; gap: 14px; justify-items: start; max-width: 520px; }
+.jd-hero-kicker { font: 600 12px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; color: #5b5cf6; }
+.dark .jd-hero-kicker { color: #a5b4fc; }
+.jd-hero-greeting { font: italic 600 clamp(22px, 2.4vw, 34px)/1 var(--font-sans), sans-serif; color: var(--foreground); margin-bottom: -6px; }
+.jd-hero-name {
+  font: 400 clamp(56px, 7.4vw, 120px)/.9 var(--font-display), Impact, sans-serif; letter-spacing: .005em;
+  text-transform: uppercase; color: var(--foreground);
+}
+.jd-hero-dot { color: var(--jd-indigo); }
+.jd-hero-copy { display: grid; gap: 8px; }
+.jd-hero-role { font: 700 clamp(16px, 1.5vw, 20px)/1.25 var(--font-sans), sans-serif; text-transform: uppercase; color: #5b5cf6; letter-spacing: .01em; }
+.dark .jd-hero-role { color: #8b8cff; }
+.jd-hero-tagline { color: color-mix(in srgb, var(--foreground) 72%, transparent); font-size: 16px; line-height: 1.6; max-width: 42ch; }
+.jd-hero-actions { display: grid; gap: 14px; justify-items: start; }
+.jd-hero-cta {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px;
+  background: var(--jd-indigo); color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
+  transition: filter .2s, transform .2s;
+}
+.jd-hero-cta:hover { filter: brightness(1.12); }
+.jd-hero-cta:active { transform: scale(.98); }
+.jd-hero-location { display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--font-mono), monospace; text-transform: uppercase; letter-spacing: .08em; color: color-mix(in srgb, var(--foreground) 55%, transparent); }
+.dark .jd-hero .jd-social { background: rgb(255 255 255 / .04); border-color: rgb(255 255 255 / .12); }
+.dark .jd-hero .jd-social-github { color: #fff; }
+
+.jd-hero-right { display: grid; gap: 22px; justify-self: end; width: min(320px, 100%); }
+.jd-hero-available { display: inline-flex; align-items: center; gap: 8px; font: 600 11px var(--font-mono), monospace; text-transform: uppercase; letter-spacing: .1em; color: color-mix(in srgb, var(--foreground) 70%, transparent); }
+.jd-hero-available span { width: 8px; height: 8px; background: #22c55e; box-shadow: 0 0 0 4px rgb(34 197 94 / .2); }
+.jd-hero-motto { font-size: 17px; line-height: 1.4; color: var(--foreground); max-width: 24ch; }
+.jd-hero-stats { display: grid; margin: 0; }
+.jd-hero-stats > div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 18px; padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent); }
+.jd-hero-stats dd { margin: 0; min-width: 2.2ch; font: 400 clamp(40px, 4vw, 60px)/1 var(--font-display), Impact, sans-serif; color: var(--jd-indigo); }
+.jd-hero-stats dt { font: 600 11px var(--font-mono), monospace; text-transform: uppercase; letter-spacing: .1em; color: color-mix(in srgb, var(--foreground) 62%, transparent); max-width: 16ch; }
+
+/* Phones and tablets: name and figures sit under the portrait. */
+@media (max-width: 1023px) {
+  .jd-hero { padding-top: min(78vw, 520px); justify-items: center; text-align: center; }
+  .jd-hero-backdrop { inset: 3% 0 auto; }
+  .jd-hero-portrait { top: 0; bottom: auto; width: min(92vw, 520px); height: min(80vw, 540px); }
+  .jd-hero-left, .jd-hero-actions { justify-items: center; }
+  .jd-hero-right { justify-self: center; }
+  .jd-hero-motto { margin-inline: auto; }
+  .jd-hero-stats > div { justify-content: center; }
+}
+
+/* Featured ring, now its own band under the first screen. */
+.jd-featured-band { padding: clamp(40px, 6vw, 80px) 0 0; }
+.jd-featured-band .jd-warp { height: clamp(440px, 50vw, 680px); }
+.jd-featured-band .jd-warp {
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+}
+
+.jd-social {
+  display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--jd-line);
+  background: var(--background); transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.jd-social:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--jd-violet) 60%, transparent); box-shadow: 0 8px 20px rgb(0 0 0 / .12); }
+.jd-social:focus-visible { outline: 2px solid var(--jd-violet); outline-offset: 3px; }
+.jd-social-github { color: #181717; }
+.dark .jd-social-github { color: #ffffff; }
+.jd-social-linkedin { color: #0a66c2; }
+.jd-social-whatsapp { color: #25d366; }
+
+/* ---- What I do: services + AI development skills -------------------- */
+.jd-services { padding: clamp(56px, 7vw, 104px) max(5vw, 16px) 0; }
+.jd-services-grid {
+  max-width: 88rem; margin: 0 auto; padding: 0; list-style: none;
+  display: grid; grid-template-columns: 1fr; gap: clamp(40px, 4vw, 64px) clamp(28px, 3vw, 48px);
+}
+@media (min-width: 640px) { .jd-services-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .jd-services-grid { grid-template-columns: repeat(4, 1fr); } }
+/* Poster style, like the hero: no box, an indigo Anton numeral, a hairline rule on top. */
+.jd-service {
+  position: relative; display: grid; align-content: start; gap: 14px; padding-top: 22px;
+  grid-row: span 4; grid-template-rows: subgrid; row-gap: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+}
+.jd-service::before {
+  content: ""; position: absolute; top: -1px; left: 0; width: 100%; height: 2px;
+  background: linear-gradient(90deg, #5b5cf6, #22d3ee); transform: scaleX(0); transform-origin: left;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+.jd-service:hover::before { transform: scaleX(1); }
+.jd-service-num { font: 400 clamp(64px, 6vw, 104px)/.85 var(--font-display), Impact, sans-serif; color: #5b5cf6; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.jd-service:hover .jd-service-num { transform: translateY(-4px); }
+.jd-service h3 { font: 400 clamp(26px, 2.2vw, 34px)/1.02 var(--font-display), Impact, sans-serif; text-transform: uppercase; letter-spacing: .005em; }
+.jd-service p { font-size: 15px; line-height: 1.6; color: var(--jd-mute); max-width: 36ch; }
+.jd-service-items { display: grid; align-content: start; margin: 6px 0 0; padding: 0; list-style: none; }
+.jd-service-items li {
+  padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  font: 600 11.5px var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--foreground) 66%, transparent);
+}
+
+.jd-ai {
+  max-width: 88rem; margin: 20px auto 0; padding: clamp(24px, 3vw, 36px);
+  display: grid; gap: 24px; border: 1px solid var(--jd-line);
+  background:
+    radial-gradient(60% 120% at 0% 0%, color-mix(in srgb, #5b5cf6 12%, transparent), transparent 60%),
+    radial-gradient(50% 100% at 100% 100%, color-mix(in srgb, #22d3ee 10%, transparent), transparent 60%),
+    color-mix(in srgb, var(--foreground) 3%, var(--background));
+}
+@media (min-width: 1024px) { .jd-ai { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); align-items: center; } }
+.jd-ai-head h3 { font: 400 clamp(26px, 2.6vw, 36px)/1 var(--font-display), Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+.jd-ai-head p { margin-top: 10px; font-size: 14.5px; line-height: 1.6; color: var(--jd-mute); max-width: 46ch; }
+.jd-ai-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.jd-ai-skills li {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  background: color-mix(in srgb, var(--background) 70%, transparent); border: 1px solid var(--jd-line);
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), border-color .2s;
+}
+.jd-ai-skills li:hover { transform: translateY(-3px); border-color: color-mix(in srgb, #5b5cf6 50%, transparent); }
+.jd-ai-skills strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.jd-ai-skills small { display: block; font-size: 12px; color: var(--jd-mute); margin-top: 2px; }
+
+/* ---- All projects: edge-to-edge gallery, collage on phones ---------- */
+.jd-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px; margin: 0; padding: 0; list-style: none; }
+/* A tile pops out of its cell on hover: it grows over its neighbours, lifts, tilts toward the
+   pointer and catches a shine. Springy curve so it "jumps" out and settles back. */
+.jd-gallery { overflow: visible; }
+.jd-tile {
+  position: relative; z-index: 0; background: var(--background);
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--s, 1)) translateY(var(--y, 0));
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease, z-index 0s .5s;
+}
+@media (hover: hover) {
+  .jd-tile:hover, .jd-tile:focus-within {
+    --s: 1.08; --y: -6px; z-index: 5; transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease, z-index 0s;
+    background: color-mix(in srgb, var(--foreground) 6%, var(--background));
+    box-shadow: 0 28px 60px rgb(0 0 0 / .45), 0 0 0 1px color-mix(in srgb, var(--jd-violet) 45%, transparent);
+  }
+  .jd-tile:hover { transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s ease, z-index 0s; }
+}
+.jd-tile button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+.jd-tile-media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: color-mix(in srgb, var(--foreground) 8%, var(--background)); }
+.jd-tile-media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / .22), transparent 45%);
+}
+.jd-tile:hover .jd-tile-media::after { opacity: 1; }
+.jd-tile-media img { transition: transform .8s cubic-bezier(.2, .7, .2, 1), filter .3s; }
+.jd-tile:hover .jd-tile-media img, .jd-tile:focus-within .jd-tile-media img { transform: scale(1.06); }
+
+/* Entrance: each tile drops into place from above and is uncovered top to bottom.
+   Only when scripts run (otherwise tiles simply show). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .jd-tile:not(.in) { opacity: 0; }
+  .jd-tile.in { animation: jd-place .8s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms) backwards; }
+  .jd-tile.in .jd-tile-media { animation: jd-uncover .9s cubic-bezier(.7, 0, .2, 1) calc(var(--d, 0ms) + 80ms) backwards; }
+  .jd-tile.in .jd-tile-caption { animation: jd-caption .6s ease calc(var(--d, 0ms) + 380ms) backwards; }
+}
+@keyframes jd-place { from { opacity: 0; transform: translateY(-36px) scale(.94); } }
+@keyframes jd-uncover { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes jd-caption { from { opacity: 0; transform: translateY(8px); } }
+.jd-tile button:focus-visible { outline: 2px solid var(--jd-violet); outline-offset: -2px; }
+.jd-tile-caption { display: grid; gap: 2px; padding: 10px 14px 16px; }
+.jd-tile-title { font-weight: 600; font-size: 14px; letter-spacing: -.01em; }
+.jd-tile-sub { font-size: 12px; color: var(--jd-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 639px) {
+  .jd-gallery { display: block; columns: 2; column-gap: 8px; padding-inline: 8px; }
+  .jd-tile { break-inside: avoid; margin-bottom: 12px; }
+  .jd-tile-media { aspect-ratio: var(--m-ratio); }
+  .jd-tile-caption { padding: 6px 2px 0; }
+  .jd-tile-title { font-size: 13px; }
+  .jd-tile-sub { display: none; }
+}
+
+/* ---- Certificates: a compact strip of diploma cards ------------------ */
+.jd-certs { padding: clamp(56px, 7vw, 96px) max(5vw, 16px) 0; }
+.jd-certs-intro { max-width: 62ch; margin: 0 auto 28px; text-wrap: balance; text-align: center; font-size: 15px; line-height: 1.6; color: var(--jd-mute); }
+.jd-certs-list {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 280px); gap: 12px;
+  max-width: 88rem; margin: 0 auto; padding: 4px 4px 14px; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory;
+}
+.jd-certs-list > li { scroll-snap-align: start; }
+.jd-cert {
+  display: grid; width: 100%; padding: 0; text-align: start; cursor: zoom-in; color: inherit;
+  background: color-mix(in srgb, var(--foreground) 4%, var(--background)); border: 1px solid var(--jd-line);
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), border-color .2s, box-shadow .3s;
+}
+.jd-cert:hover, .jd-cert:focus-visible { transform: translateY(-4px); border-color: color-mix(in srgb, #5b5cf6 55%, transparent); box-shadow: 0 18px 40px rgb(0 0 0 / .18); outline: none; }
+.jd-cert-thumb { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #fff; border-bottom: 1px solid var(--jd-line); }
+.jd-cert-body { display: grid; gap: 6px; padding: 12px 14px 14px; }
+.jd-cert-issuer { display: inline-flex; width: fit-content; padding: 4px 8px; background: #fff; border: 1px solid rgb(0 0 0 / .06); }
+.jd-cert-title { font-weight: 600; font-size: 14px; line-height: 1.3; }
+.jd-cert-meta { font: 500 11px var(--font-mono), monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--jd-mute); }
+/* Tablets and up: wrap and centre the cards, so a short last row sits in the middle.
+   Phones keep the horizontal swipe strip. */
+@media (min-width: 640px) {
+  .jd-certs-list { display: flex; flex-wrap: wrap; justify-content: center; overflow: visible; }
+  .jd-certs-list > li { width: 260px; }
+}
+
+/* ---- Project modal ------------------------------------------------ */
+.jd-modal-backdrop {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
+  background: rgb(6 7 10 / .72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: jd-fade .2s ease;
+}
+.jd-modal {
+  position: relative; width: min(1180px, 100%); height: min(760px, calc(100svh - 48px)); overflow: hidden;
+  /* Fixed height: the screenshot fits its column and only the text column scrolls. */
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); grid-template-rows: 100%;
+  background: #0f1117; color: #ededed; border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 40px 100px rgb(0 0 0 / .55);
+  animation: jd-pop .28s cubic-bezier(.2, .7, .2, 1);
+}
+@keyframes jd-pop { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+.jd-modal-close {
+  position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; place-items: center; width: 38px; height: 38px;
+  border: 1px solid rgb(255 255 255 / .16); background: rgb(15 17 23 / .8); color: #fff; cursor: pointer; transition: background .2s;
+}
+.jd-modal-close:hover { background: var(--jd-violet); color: var(--jd-black); border-color: var(--jd-violet); }
+.jd-modal-media { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 16px; background: #090a0e; min-height: 0; overflow: hidden; }
+.jd-modal-shot { position: relative; min-height: 0; }
+.jd-modal-thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.jd-modal-thumbs button { flex: none; width: 96px; height: 60px; padding: 0; border: 1px solid rgb(255 255 255 / .12); background: none; cursor: pointer; opacity: .6; transition: opacity .2s, border-color .2s; }
+.jd-modal-thumbs button.on, .jd-modal-thumbs button:hover { opacity: 1; border-color: var(--jd-violet); }
+.jd-modal-info { display: flex; flex-direction: column; gap: 18px; padding: 28px 28px 24px; overflow-y: auto; min-height: 0; }
+.jd-modal-info > h2 { font: 400 clamp(30px, 3vw, 44px)/1 var(--font-display), Impact, sans-serif; text-transform: uppercase; padding-right: 40px; }
+.jd-modal-subtitle { color: rgb(237 237 237 / .7); font-size: 15px; margin-top: -8px; }
+.jd-modal-group { display: grid; gap: 10px; }
+.jd-modal-group h3 { font: 600 11px var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; color: rgb(237 237 237 / .55); }
+.jd-modal-stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.jd-modal-stack li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border: 1px solid rgb(255 255 255 / .1); font-size: 13px; font-weight: 500; }
+.jd-modal-desc { color: rgb(237 237 237 / .82); }
+/* Description headings ("Contexto", "Lo que construí"…): plain bold sans, not the poster face.
+   The markdown's own top heading repeats the project title, so it is hidden. */
+.jd-modal-desc :is(h1, h2, h3, h4) { font-family: var(--font-sans), sans-serif; font-weight: 700; text-transform: none; letter-spacing: -.01em; color: #fff; }
+.jd-modal-desc h1:first-child { display: none; }
+.jd-modal-desc h2 { font-size: 17px; margin: 1.4em 0 .5em; }
+.jd-modal-desc h3, .jd-modal-desc h4 { font-size: 15px; margin: 1.2em 0 .4em; }
+.jd-modal .jd-chips li { border-color: rgb(255 255 255 / .14); color: rgb(237 237 237 / .65); }
+.jd-modal-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 6px; }
+.jd-modal-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; text-decoration: none;
+  font-weight: 600; font-size: 14px; color: #ededed; border: 1px solid rgb(255 255 255 / .2); transition: background .2s, filter .2s;
+}
+.jd-modal-btn:hover { background: rgb(255 255 255 / .06); }
+.jd-modal-btn.primary { background: #5b5cf6; border-color: #5b5cf6; color: #fff; }
+.jd-modal-btn.primary:hover { filter: brightness(1.1); }
+@media (max-width: 900px) {
+  .jd-modal-backdrop { padding: 0; place-items: end center; }
+  .jd-modal { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; max-height: 92svh; overflow-y: auto; }
+  .jd-modal-shot { min-height: 240px; aspect-ratio: 16 / 10; }
+  .jd-modal-info { overflow: visible; }
+}
+
+/* ---- Technology strip: just the marks, always moving ---------------- */
+.jd-tech { padding: 8px 0 12px; display: grid; gap: 14px; overflow: hidden; }
+.jd-tech-row { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.jd-tech-track { display: flex; gap: 40px; width: max-content; margin: 0; padding: 2px 0; list-style: none; animation: jd-slide 60s linear infinite; }
+.jd-tech-row.reverse .jd-tech-track { animation-direction: reverse; animation-duration: 70s; }
+@keyframes jd-slide { to { transform: translateX(-50%); } }
+.jd-tech-track li {
+  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: var(--jd-mute);
+}
+.jd-tech-icon { display: block; flex: none; }
+.jd-tech-icon svg { width: 100%; height: 100%; display: block; }
+.jd-tech-mono {
+  border-radius: 0; flex: none; display: grid; place-items: center;
+  font-family: var(--font-mono), monospace; font-weight: 700; line-height: 1; letter-spacing: -.02em;
+  color: var(--tech); background: color-mix(in srgb, var(--tech) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tech) 45%, transparent);
+}
+
+/* ---- Featured ring ------------------------------------------------- */
+.jd-featured { position: relative; }
+.jd-warp { position: relative; height: clamp(440px, 54vw, 620px); overflow: hidden; background: var(--background); outline: none; direction: ltr; }
+/* The stage melts into the page above and below instead of ending on a hard edge. */
+.jd-warp { mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+.jd-warp:focus-visible { outline: 2px solid var(--jd-violet); outline-offset: -2px; }
+.warp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; user-select: none; }
+.warp-canvas:active { cursor: grabbing; }
+.jd-warp-arrow {
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 2; display: grid; place-items: center;
+  width: 52px; height: 52px; border-radius: 0; border: 1px solid var(--jd-line);
+  background: color-mix(in srgb, var(--background) 70%, transparent); color: var(--foreground); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: background .2s, border-color .2s, transform .2s;
+}
+.jd-warp-arrow:hover { background: var(--jd-violet); color: var(--jd-black); border-color: var(--jd-violet); }
+.jd-warp-arrow:active { transform: scale(.94); }
+.jd-warp-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.jd-warp-arrow.prev { left: max(4vw, 16px, calc((100% - 80rem) / 2)); }
+.jd-warp-arrow.next { right: max(4vw, 16px, calc((100% - 80rem) / 2)); }
+@media (max-width: 640px) { .jd-warp { height: 400px; } .jd-warp-arrow { width: 44px; height: 44px; } }
+
+/* ---- Contact: compact block, theme background, dark code cards ---- */
+.jd-contact {
+  padding: clamp(56px, 7vw, 96px) max(5vw, 16px);
+  display: grid; justify-items: center; gap: clamp(22px, 3vw, 32px); text-align: center;
+}
+.jd-contact-head { display: grid; justify-items: center; gap: 10px; max-width: 760px; }
+.jd-contact h2 { font-size: clamp(28px, 3.6vw, 44px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
+.jd-contact-head > p { color: var(--jd-mute); font-size: 16px; line-height: 1.6; }
+
+.plans { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; }
+.plan {
+  position: relative; isolation: isolate; width: min(320px, 100%); height: 390px; padding: 26px; overflow: hidden;
+  text-align: start; color: #fff; background: var(--jd-black);
+  border: 1px solid rgb(255 255 255 / .08); box-shadow: 0 14px 34px rgb(0 0 0 / .18);
+  transition: transform .5s var(--jd-squish), box-shadow .3s;
+}
+.dark .plan { box-shadow: 0 14px 34px rgb(0 0 0 / .5); border-color: rgb(255 255 255 / .12); }
+.plan-site { --plan-accent: var(--jd-violet); }
+.plan-app { --plan-accent: var(--jd-cyan); }
+.plan-auto { --plan-accent: linear-gradient(90deg, var(--jd-violet), var(--jd-cyan)); }
+.plan:hover, .plan:focus-within { transform: translateY(-6px); box-shadow: 0 24px 50px rgb(0 0 0 / .3); }
+.plan > :not(.plan-art, .plan-cta) { position: relative; z-index: 1; }
+.plan-tag { display: inline-block; padding: 3px 10px; font: 600 11px var(--font-mono), monospace; letter-spacing: .06em; text-transform: uppercase; color: #e4e4e7; border: 1px solid rgb(255 255 255 / .22); }
+.plan-name { margin: 14px 0 10px; font-size: 28px; font-weight: 700; line-height: 1.06; letter-spacing: -.03em; }
+.plan p { font-size: 15px; line-height: 1.5; color: rgb(255 255 255 / .74); }
+.plan-cta {
+  position: absolute; inset: auto 16px 16px; z-index: 2; min-height: 46px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--plan-accent); color: var(--jd-black); text-decoration: none;
+  font: 700 14px var(--font-sans), sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  transition: filter .2s, transform .2s;
+}
+.plan-cta svg { width: 18px; height: 18px; }
+.plan-cta:hover { filter: brightness(1.12); }
+.plan-cta:active { transform: scale(.98); }
+.plan-cta:focus-visible { outline: 3px solid var(--plan-accent, #fff); outline-offset: 3px; }
+
+/* Card art: sits in the lower half, under the text, fading out at the top. */
+.plan-art { position: absolute; inset: 45% 0 0; width: 100%; height: 55%; z-index: 0; pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 35%); -webkit-mask-image: linear-gradient(transparent, #000 35%); }
+.plan-pipe { inset: 0; height: 100%; mask-image: none; -webkit-mask-image: none; }
+.plan-matrix { inset: 52% 0 0; height: 48%; }
+.plan-term {
+  inset: auto 16px 76px; width: auto; height: auto; padding: 0 0 8px;
+  background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .1);
+  font: 500 12px/1.7 var(--font-mono), monospace; color: #e4e4e7; mask-image: none; -webkit-mask-image: none;
+}
+.plan-term-bar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; margin-bottom: 6px; border-bottom: 1px solid rgb(255 255 255 / .08); color: rgb(255 255 255 / .45); font-size: 11px; }
+.plan-term-bar i { width: 8px; height: 8px; background: rgb(255 255 255 / .2); }
+.plan-term-bar i:first-child { background: var(--jd-violet); }
+.plan-term-bar i:nth-child(2) { background: var(--jd-cyan); }
+.plan-term-bar span { margin-inline-start: 6px; }
+.plan-term p { padding: 0 12px; min-height: 1.6em; line-height: 1.6; color: #e4e4e7; font-size: 12px; }
+.plan-term p.ok { color: var(--jd-cyan); }
+.plan-term p.info { color: var(--jd-violet); }
+.plan-caret { display: inline-block; width: 7px; height: 13px; margin-inline-start: 2px; vertical-align: -2px; background: currentColor; animation: jd-blink 1s steps(1) infinite; }
+@keyframes jd-blink { 50% { opacity: 0; } }
+.pipe-flow { animation: jd-flow 1.2s linear infinite; }
+@keyframes jd-flow { to { stroke-dashoffset: -32; } }
+
+/* ---- Project detail: Figma-style canvas, inspector and viewer ------ */
+.jd-canvas {
+  position: relative; padding: clamp(36px, 5vw, 64px) clamp(16px, 5vw, 64px) clamp(28px, 4vw, 48px);
+  background-color: color-mix(in srgb, var(--foreground) 4%, var(--background));
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 18%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px; border: 1px solid var(--jd-line);
+}
+.jd-frame-label {
+  display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px;
+  font: 500 12px var(--font-mono), monospace; color: var(--jd-mute);
+}
+.jd-frame-label span:first-child { color: var(--jd-violet); }
+.jd-frame {
+  position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; background: var(--background);
+  box-shadow: 0 0 0 1px var(--jd-line), 0 20px 50px rgb(0 0 0 / .14); transition: box-shadow .25s;
+}
+.jd-frame:hover, .jd-frame:focus-visible { box-shadow: 0 0 0 2px var(--jd-violet), 0 24px 60px rgb(0 0 0 / .2); outline: none; }
+.jd-frame img { display: block; }
+.jd-frame-hint {
+  position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; font: 600 12px var(--font-sans), sans-serif; color: #fff; background: rgb(10 12 16 / .78);
+  opacity: 0; translate: 0 4px; transition: opacity .2s, translate .2s;
+}
+.jd-frame:hover .jd-frame-hint, .jd-frame:focus-visible .jd-frame-hint { opacity: 1; translate: 0 0; }
+@media (hover: none) { .jd-frame-hint { opacity: 1; translate: 0 0; } }
+
+.jd-inspector { align-self: start; display: grid; gap: 0; border: 1px solid var(--jd-line); }
+@media (min-width: 1024px) { .jd-inspector { position: sticky; top: 24px; } }
+.jd-inspector-group { padding: 18px 20px; display: grid; gap: 12px; }
+.jd-inspector-group + .jd-inspector-group { border-top: 1px solid var(--jd-line); }
+.jd-inspector h3 { font: 600 11px var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--jd-mute); }
+.jd-stack { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.jd-stack li { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 500; }
+.jd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.jd-chips li { padding: 4px 10px; font-size: 12px; border: 1px solid var(--jd-line); color: var(--jd-mute); }
+.jd-links { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.jd-links a { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; text-decoration: none; word-break: break-all; }
+.jd-links a:hover { color: var(--jd-violet); }
+.jd-inspector-value { font: 600 22px var(--font-mono), monospace; }
+.jd-thumb { cursor: zoom-in; }
+
+.jd-viewer {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 64px 72px 32px;
+  background: rgb(6 7 10 / .94); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: jd-fade .2s ease;
+}
+@keyframes jd-fade { from { opacity: 0; } }
+.jd-viewer-bar {
+  position: absolute; inset: 0 0 auto; height: 52px; padding: 0 12px 0 20px;
+  display: flex; align-items: center; justify-content: space-between; color: #e4e4e7;
+  border-bottom: 1px solid rgb(255 255 255 / .08); font: 500 13px var(--font-mono), monospace;
+}
+.jd-viewer-bar span { margin-inline-start: 12px; color: rgb(228 228 231 / .55); }
+.jd-viewer-bar button, .jd-viewer-nav {
+  display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid rgb(255 255 255 / .16);
+  background: rgb(255 255 255 / .04); color: #fff; cursor: pointer; transition: background .2s, border-color .2s;
+}
+.jd-viewer-bar button:hover, .jd-viewer-nav:hover { background: var(--jd-violet); border-color: var(--jd-violet); color: var(--jd-black); }
+.jd-viewer-img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; box-shadow: 0 30px 80px rgb(0 0 0 / .5); cursor: default; }
+.jd-viewer-nav { position: absolute; top: 50%; translate: 0 -50%; width: 46px; height: 46px; }
+.jd-viewer-nav.prev { left: 14px; }
+.jd-viewer-nav.next { right: 14px; }
+@media (max-width: 640px) { .jd-viewer { padding: 60px 12px 24px; } .jd-viewer-nav { top: auto; bottom: 16px; translate: none; } }
+
+/* ---- Footer ------------------------------------------------------- */
+.jd-footer { border-top: 1px solid var(--jd-line); padding: 40px max(5vw, 16px) 28px; }
+.jd-footer-inner { max-width: 88rem; margin: 0 auto; display: grid; gap: 28px; align-items: start; }
+@media (min-width: 768px) { .jd-footer-inner { grid-template-columns: 1.4fr 1fr auto; } }
+.jd-footer-brand { display: grid; gap: 4px; color: var(--jd-mute); font-size: 14px; }
+.jd-footer-name { color: var(--foreground); font: 700 18px var(--font-sans), sans-serif; letter-spacing: -.02em; text-transform: uppercase; }
+.jd-footer-tagline { margin-top: 6px; max-width: 42ch; }
+.jd-footer-nav { display: grid; gap: 8px; font-size: 14px; }
+.jd-footer-nav a { color: var(--jd-mute); text-decoration: none; width: fit-content; }
+.jd-footer-nav a:hover { color: var(--foreground); }
+.jd-footer-social { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.jd-footer-wa { color: #25d366; }
+.jd-footer-copy { max-width: 88rem; margin: 28px auto 0; padding-top: 18px; border-top: 1px solid var(--jd-line); font: 500 12px var(--font-mono), monospace; color: var(--jd-mute); }
+
+/* ---- Floating WhatsApp button --------------------------------------- */
+.jd-wa-float {
+  position: fixed; z-index: 40; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; gap: 0; height: 56px; padding: 0 16px;
+  color: #fff; text-decoration: none; font: 600 14px var(--font-mono), monospace; letter-spacing: .06em; text-transform: uppercase;
+  background: var(--jd-black);
+  box-shadow: 0 12px 32px rgb(0 0 0 / .32);
+  transition: gap .3s cubic-bezier(.2, .7, .2, 1), transform .2s, box-shadow .2s;
+}
+.dark .jd-wa-float { background: #1c1f26; }
+.jd-wa-float svg { width: 24px; height: 24px; flex: none; color: #25d366; }
+.jd-wa-float-label { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .3s cubic-bezier(.2, .7, .2, 1); }
+.jd-wa-float:hover, .jd-wa-float:focus-visible { gap: 10px; box-shadow: 0 14px 36px rgb(0 0 0 / .4); }
+.jd-wa-float:hover .jd-wa-float-label, .jd-wa-float:focus-visible .jd-wa-float-label { max-width: 120px; }
+.jd-wa-float:active { transform: scale(.96); }
+.jd-wa-float:focus-visible { outline: 2px solid var(--jd-cyan); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jd-tech-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; padding-inline: 16px; }
+  .jd-tech-track li[aria-hidden="true"] { display: none; }
+  .jd-tech-row { mask-image: none; -webkit-mask-image: none; }
+  .plan, .plan-cta, .jd-service::before, .jd-service-num { transition: none; }
+  .pipe-flow, .plan-caret { animation: none; }
+  .pipe-packet { display: none; }
+  .jd-wa-float, .jd-wa-float-label { transition: none; }
+  .jd-viewer, .jd-modal, .jd-modal-backdrop { animation: none; }
+  .jd-tile-media img, .jd-tile { transition: none; }
+  .jd-frame-hint, .jd-frame { transition: none; }
+}

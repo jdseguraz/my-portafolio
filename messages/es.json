@@ -1,26 +1,109 @@
 {
   "hero": {
     "title": "David Segura",
-    "tagline": "Diseñando y construyendo productos digitales con criterio."
+    "tagline": "Diseñando y construyendo productos digitales con criterio.",
+    "backdrop": "PORTAFOLIO",
+    "greeting": "Hola, soy",
+    "role": "Desarrollador de software & productos digitales",
+    "kicker": "Software · Web · Automatización",
+    "cta": "Ver proyectos",
+    "location": "Colombia · Remoto",
+    "availability": "Disponible para nuevos proyectos",
+    "motto": "Una idea clara. Software que la cumple.",
+    "stats": {
+      "projects": "Proyectos entregados",
+      "techs": "Tecnologías en uso",
+      "live": "Sitios en producción",
+      "years": "Años de experiencia"
+    },
+    "whatsappGreeting": "Hola David, vi tu portafolio y me gustaría hablar contigo."
   },
   "gallery": {
     "empty": "Sin proyectos por ahora — volvé pronto.",
-    "heading": "Galería del proyecto",
-    "liveLink": "Abrir sitio en producción",
-    "repoLink": "Ver código en GitHub"
+    "heading": "Galería del proyecto"
   },
   "project": {
     "visitSite": "Visitar sitio",
-    "viewSource": "Ver código"
+    "viewSource": "Ver código",
+    "stack": "Tecnologías",
+    "tags": "Etiquetas",
+    "links": "Enlaces",
+    "images": "Imágenes",
+    "expand": "Ver en grande",
+    "close": "Cerrar",
+    "prev": "Imagen anterior",
+    "next": "Imagen siguiente"
   },
   "meta": {
     "title": "David Segura — Portafolio de Developer",
     "description": "Proyectos personales y trabajos freelance de David Segura."
   },
   "header": {
-    "logoAlt": "Inicio del portafolio de David Segura"
+    "logoAlt": "Inicio del portafolio de David Segura",
+    "navLabel": "Secciones",
+    "featured": "Destacados",
+    "projects": "Proyectos",
+    "contact": "Cotizar"
   },
   "nav": {
     "backToGallery": "Volver a la galería"
+  },
+  "home": {
+    "carousel": "Proyectos destacados",
+    "prev": "Proyecto anterior",
+    "next": "Proyecto siguiente",
+    "view": "Ver proyecto",
+    "allTitle": "Algunos de mis proyectos",
+    "certsTitle": "Certificados",
+    "certsHours": "horas",
+    "certsOpen": "Ver certificado",
+    "certsIntro": "Estos son algunos de mis certificados. La mayor parte de lo que sé la he aprendido de forma autodidacta y construyendo proyectos reales, con más de 4 años de experiencia desarrollando software.",
+    "servicesTitle": "Lo que hago",
+    "aiTitle": "Ingeniería de software con IA",
+    "aiText": "Soy tecnólogo en Análisis y Desarrollo de Software y estoy terminando la Ingeniería en Análisis y Desarrollo de Software. Uso la IA como una herramienta de ingeniería, no como un atajo: especifico antes de construir (Spec-Driven Development), escribo pruebas primero y reviso cada entrega, sin perder rigor técnico ni autoría del código. Eso mismo enseño en mis mentorías.",
+    "allNote": "Muchos de mis proyectos son privados o de clientes. Estos son algunos que puedo mostrar."
+  },
+  "tech": {
+    "label": "Tecnologías usadas en mis proyectos"
+  },
+  "contact": {
+    "title": "¿Tienes algo en mente?",
+    "text": "Elige qué necesitas y escríbeme por WhatsApp. Te respondo.",
+    "cta": "Cotizar",
+    "plans": {
+      "site": {
+        "tag": "Para vender",
+        "name": "Sitio web",
+        "desc": "Un sitio que explica lo que ofreces, genera confianza y convierte visitas en clientes.",
+        "message": "Hola David, quiero cotizar un sitio web."
+      },
+      "app": {
+        "tag": "Para operar",
+        "name": "Plataforma web",
+        "desc": "Dashboards, portales de clientes y herramientas internas hechas a la medida de tu negocio.",
+        "message": "Hola David, quiero cotizar una plataforma web."
+      },
+      "auto": {
+        "tag": "Para ahorrar tiempo",
+        "name": "Automatización",
+        "desc": "Tareas repetitivas, reportes y herramientas conectadas para que funcionen sin ti.",
+        "message": "Hola David, quiero cotizar una automatización."
+      }
+    }
+  },
+  "whatsapp": {
+    "label": "Escríbele a David por WhatsApp",
+    "cta": "WhatsApp",
+    "greeting": "Hola David, vi tu portafolio y me gustaría hablar sobre un proyecto."
+  },
+  "footer": {
+    "role": "Desarrollador de software",
+    "location": "Colombia",
+    "tagline": "Diseñando y construyendo productos digitales con criterio.",
+    "navLabel": "Pie de página",
+    "socialLabel": "Redes",
+    "work": "Proyectos",
+    "contact": "Cotizar",
+    "rights": "Todos los derechos reservados."
   }
 }
