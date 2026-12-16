@@ -9,6 +9,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./__tests__/setup.ts'],
     include: ['__tests__/**/*.test.{ts,tsx}'],
+    // macOS writes AppleDouble "._*" files on non-HFS volumes; they are not tests.
+    exclude: ['**/node_modules/**', '**/._*'],
     passWithNoTests: true,
   },
 });

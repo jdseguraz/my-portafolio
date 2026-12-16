@@ -46,3 +46,6 @@ next-env.d.ts
 # windows crash dumps
 *.stackdump
 
+
+# macOS AppleDouble files on non-HFS volumes
+._*
