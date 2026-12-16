@@ -24,7 +24,7 @@ export default async function PublicHeader() {
       <nav aria-label={t('navLabel')} className="jd-header-nav">
         <a href={`/${locale}#featured`}>{t('featured')}</a>
         <a href={`/${locale}#work`}>{t('projects')}</a>
-        <a href={`/${locale}#contact`} className="jd-header-cta">{t('contact')}</a>
+        <a href={`/${locale}#services`} className="jd-header-cta">{t('contact')}</a>
       </nav>
       <div className="flex items-center gap-2 sm:gap-3">
         <LocaleSwitcher />

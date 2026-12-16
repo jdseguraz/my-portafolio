@@ -7,11 +7,15 @@ import React from 'react';
 import ServicesSection from '../../src/components/ServicesSection';
 import { aiSkills, services } from '../../src/content/services';
 
-const labels = { title: 'Lo que hago', aiTitle: 'Desarrollo con IA', aiText: 'Especifico, delego y reviso.' };
+const labels = {
+  title: 'Lo que hago', intro: '¿Tienes algo en mente?', cta: 'Quiero cotizar este servicio',
+  aiTitle: 'Desarrollo con IA', aiText: 'Especifico, delego y reviso.',
+};
+const WHATSAPP = '573015771864';
 
 describe('ServicesSection', () => {
   it('lists every service with its title and items in the page language', () => {
-    render(<ServicesSection locale="es" labels={labels} />);
+    render(<ServicesSection locale="es" whatsapp={WHATSAPP} labels={labels} />);
     for (const s of services) {
       const card = screen.getByRole('heading', { level: 3, name: s.title.es }).closest('li')!;
       for (const item of s.items.es) expect(within(card).getByText(item)).toBeInTheDocument();
@@ -20,7 +24,7 @@ describe('ServicesSection', () => {
   });
 
   it('shows the AI skills, Claude first, translated', () => {
-    render(<ServicesSection locale="en" labels={labels} />);
+    render(<ServicesSection locale="en" whatsapp={WHATSAPP} labels={labels} />);
     const names = screen.getAllByRole('strong' as never).map((n) => n.textContent);
     expect(names[0]).toBe('Claude');
     expect(screen.getByText('AI agents')).toBeInTheDocument();
@@ -29,7 +33,7 @@ describe('ServicesSection', () => {
   });
 
   it('uses the official brand logos where a brand exists, monograms elsewhere', () => {
-    render(<ServicesSection locale="en" labels={labels} />);
+    render(<ServicesSection locale="en" whatsapp={WHATSAPP} labels={labels} />);
     const item = (name: string) => screen.getByText(name, { selector: 'strong' }).closest('li')!;
     for (const name of ['Claude', 'Claude Code', 'Claude skills', 'Anthropic API', 'ChatGPT', 'Gemini', 'MCP', 'ElevenLabs']) {
       expect(item(name).querySelector('.jd-tech-icon svg'), name).not.toBeNull();
@@ -37,5 +41,20 @@ describe('ServicesSection', () => {
     expect(item('Claude').querySelector('path')!.getAttribute('fill')).toBe('#D97757');
     expect(item('Spec-Driven Development').querySelector('.jd-tech-mono')).not.toBeNull();
     expect(aiSkills.length % 4, 'the 4-column skills grid has no empty cell').toBe(0);
+  });
+
+  it('lets the visitor quote each service on WhatsApp with that service already written', () => {
+    render(<ServicesSection locale="es" whatsapp={WHATSAPP} labels={labels} />);
+    expect(screen.getByText('¿Tienes algo en mente?')).toBeInTheDocument();
+    for (const s of services) {
+      const card = screen.getByRole('heading', { level: 3, name: s.title.es }).closest('li')!;
+      expect(within(card).getByText(s.tag.es)).toBeInTheDocument();
+      const link = within(card).getByRole('link', { name: `Quiero cotizar este servicio: ${s.title.es}` });
+      expect(link).toHaveAttribute('href', `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(s.message.es)}`);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveTextContent('Quiero cotizar este servicio');
+    }
+    const ai = services.find((s) => s.key === 'ai')!;
+    expect(ai.message.es).toBe('Hola David, quiero cotizar una asesoría en IA.');
   });
 });

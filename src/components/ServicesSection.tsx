@@ -1,29 +1,46 @@
 /**
- * "What I do": the services, then the AI development skills behind them.
+ * "What I do": the services, each with a button that opens WhatsApp with a quote request
+ * already written, then the AI development skills behind them.
  * Server Component; content in src/content/services.ts.
  */
 import TechMark from '@/components/TechMark';
+import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
 import { aiSkills, services } from '@/content/services';
+import { whatsappUrl } from '@/lib/contact/quote';
 
 interface ServicesSectionProps {
   locale: 'es' | 'en';
-  labels: { title: string; aiTitle: string; aiText: string };
+  /** WhatsApp number, digits only with country code. */
+  whatsapp: string;
+  labels: { title: string; intro: string; cta: string; aiTitle: string; aiText: string };
 }
 
-export default function ServicesSection({ locale, labels }: ServicesSectionProps) {
+export default function ServicesSection({ locale, whatsapp, labels }: ServicesSectionProps) {
   return (
     <section className="jd-services" id="services" aria-labelledby="services-title">
       <h2 id="services-title" className="jd-title">{labels.title}</h2>
+      <p className="jd-section-note">{labels.intro}</p>
 
       <ul className="jd-services-grid">
         {services.map((s, i) => (
           <li key={s.key} className="jd-service">
             <span className="jd-service-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span className="jd-service-tag">{s.tag[locale]}</span>
             <h3>{s.title[locale]}</h3>
             <p>{s.description[locale]}</p>
             <ul className="jd-service-items">
               {s.items[locale].map((item) => <li key={item}>{item}</li>)}
             </ul>
+            <a
+              className="jd-service-cta"
+              href={whatsappUrl(whatsapp, s.message[locale])}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${labels.cta}: ${s.title[locale]}`}
+            >
+              <WhatsAppIcon size={16} />
+              {labels.cta}
+            </a>
           </li>
         ))}
       </ul>

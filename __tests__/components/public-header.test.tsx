@@ -108,6 +108,6 @@ describe('PublicHeader — server component', () => {
     render((await PublicHeader()) as React.ReactElement);
     const nav = screen.getByRole('navigation');
     const hrefs = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/en#featured', '/en#work', '/en#contact']);
+    expect(hrefs).toEqual(['/en#featured', '/en#work', '/en#services']);
   });
 });

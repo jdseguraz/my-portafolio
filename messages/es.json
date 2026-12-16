@@ -58,6 +58,8 @@
     "certsHours": "horas",
     "certsOpen": "Ver certificado",
     "certsIntro": "Estos son algunos de mis certificados. La mayor parte de lo que sé la he aprendido de forma autodidacta y construyendo proyectos reales, con más de 4 años de experiencia desarrollando software.",
+    "servicesIntro": "¿Tienes algo en mente? Elige un servicio y escríbeme por WhatsApp.",
+    "servicesCta": "Quiero cotizar este servicio",
     "servicesTitle": "Lo que hago",
     "aiTitle": "Ingeniería de software con IA",
     "aiText": "Soy tecnólogo en Análisis y Desarrollo de Software y estoy terminando la Ingeniería en Análisis y Desarrollo de Software. Uso la IA como una herramienta de ingeniería, no como un atajo: especifico antes de construir (Spec-Driven Development), escribo pruebas primero y reviso cada entrega, sin perder rigor técnico ni autoría del código. Eso mismo enseño en mis mentorías.",
@@ -65,31 +67,6 @@
   },
   "tech": {
     "label": "Tecnologías usadas en mis proyectos"
-  },
-  "contact": {
-    "title": "¿Tienes algo en mente?",
-    "text": "Elige qué necesitas y escríbeme por WhatsApp. Te respondo.",
-    "cta": "Cotizar",
-    "plans": {
-      "site": {
-        "tag": "Para vender",
-        "name": "Sitio web",
-        "desc": "Un sitio que explica lo que ofreces, genera confianza y convierte visitas en clientes.",
-        "message": "Hola David, quiero cotizar un sitio web."
-      },
-      "app": {
-        "tag": "Para operar",
-        "name": "Plataforma web",
-        "desc": "Dashboards, portales de clientes y herramientas internas hechas a la medida de tu negocio.",
-        "message": "Hola David, quiero cotizar una plataforma web."
-      },
-      "auto": {
-        "tag": "Para ahorrar tiempo",
-        "name": "Automatización",
-        "desc": "Tareas repetitivas, reportes y herramientas conectadas para que funcionen sin ti.",
-        "message": "Hola David, quiero cotizar una automatización."
-      }
-    }
   },
   "whatsapp": {
     "label": "Escríbele a David por WhatsApp",

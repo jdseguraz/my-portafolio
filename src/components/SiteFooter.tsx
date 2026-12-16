@@ -66,7 +66,7 @@ export default async function SiteFooter() {
 
         <nav aria-label={t('navLabel')} className="jd-footer-nav">
           <a href={`/${locale}#work`}>{t('work')}</a>
-          <a href={`/${locale}#contact`}>{t('contact')}</a>
+          <a href={`/${locale}#services`}>{t('contact')}</a>
           <a href={`mailto:${profile.email}`}>{profile.email}</a>
         </nav>
 

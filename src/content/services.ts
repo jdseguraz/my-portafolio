@@ -1,12 +1,17 @@
 /**
- * What David offers, and the AI development skills behind it. Shown before "All projects".
+ * What David offers, each with a WhatsApp quote message, and the AI development skills
+ * behind it. Shown before "All projects".
  * Bilingual text lives here (not in messages/) because each entry carries its own data.
  */
 export type ServiceKey = 'web' | 'apps' | 'automation' | 'ai';
 
 export interface Service {
   key: ServiceKey;
+  /** Short kicker above the title: what the service is for. */
+  tag: { es: string; en: string };
   title: { es: string; en: string };
+  /** Pre-written WhatsApp message for the quote button. */
+  message: { es: string; en: string };
   description: { es: string; en: string };
   items: { es: string[]; en: string[] };
 }
@@ -14,6 +19,8 @@ export interface Service {
 export const services: Service[] = [
   {
     key: 'web',
+    tag: { es: 'Para vender y operar', en: 'To sell and operate' },
+    message: { es: 'Hola David, quiero cotizar un sitio o plataforma web.', en: "Hi David, I'd like a quote for a website or web platform." },
     title: { es: 'Sitios y plataformas web', en: 'Websites and web platforms' },
     description: {
       es: 'Desde una landing que vende hasta la plataforma que opera tu negocio.',
@@ -26,6 +33,8 @@ export const services: Service[] = [
   },
   {
     key: 'apps',
+    tag: { es: 'Para lanzar', en: 'To launch' },
+    message: { es: 'Hola David, quiero cotizar una aplicación o producto digital.', en: "Hi David, I'd like a quote for an app or digital product." },
     title: { es: 'Aplicaciones y productos digitales', en: 'Apps and digital products' },
     description: {
       es: 'Productos completos, de la idea al lanzamiento: diseño, desarrollo y despliegue.',
@@ -38,6 +47,8 @@ export const services: Service[] = [
   },
   {
     key: 'automation',
+    tag: { es: 'Para ahorrar tiempo', en: 'To save time' },
+    message: { es: 'Hola David, quiero cotizar una automatización.', en: "Hi David, I'd like a quote for an automation." },
     title: { es: 'Automatizaciones', en: 'Automation' },
     description: {
       es: 'Tareas repetitivas, reportes e integraciones que funcionan sin ti.',
@@ -50,6 +61,8 @@ export const services: Service[] = [
   },
   {
     key: 'ai',
+    tag: { es: 'Para tu equipo', en: 'For your team' },
+    message: { es: 'Hola David, quiero cotizar una asesoría en IA.', en: "Hi David, I'd like a quote for AI consulting." },
     title: { es: 'Asesoría y formación en IA', en: 'AI consulting and training' },
     description: {
       es: 'Acompaño a equipos y personas a usar la IA de verdad en su trabajo diario.',

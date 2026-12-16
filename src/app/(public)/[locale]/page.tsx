@@ -13,7 +13,6 @@ import ProjectGallery, { type GalleryProject } from '@/components/ProjectGallery
 import EmptyState from '@/components/EmptyState';
 import TechMarquee from '@/components/TechMarquee';
 import FeaturedCarousel, { type FeaturedItem } from '@/components/FeaturedCarousel';
-import ContactSection from '@/components/ContactSection';
 import ServicesSection from '@/components/ServicesSection';
 import CertificatesSection from '@/components/CertificatesSection';
 import { certificates } from '@/content/certificates';
@@ -118,7 +117,11 @@ export default async function HomePage({ params }: Props) {
 
       <ServicesSection
         locale={loc}
-        labels={{ title: t('servicesTitle'), aiTitle: t('aiTitle'), aiText: t('aiText') }}
+        whatsapp={profile.whatsapp}
+        labels={{
+          title: t('servicesTitle'), intro: t('servicesIntro'), cta: t('servicesCta'),
+          aiTitle: t('aiTitle'), aiText: t('aiText'),
+        }}
       />
 
       <section className="jd-section" id="work" aria-labelledby="all-title">
@@ -153,7 +156,6 @@ export default async function HomePage({ params }: Props) {
         }}
       />
 
-      <ContactSection whatsapp={profile.whatsapp} />
     </>
   );
 }

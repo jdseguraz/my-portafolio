@@ -58,6 +58,8 @@
     "certsHours": "hours",
     "certsOpen": "View certificate",
     "certsIntro": "These are some of my certificates. Most of what I know I have learned on my own and by building real projects, with more than 4 years of experience developing software.",
+    "servicesIntro": "Have something in mind? Pick a service and message me on WhatsApp.",
+    "servicesCta": "Quote this service",
     "servicesTitle": "What I do",
     "aiTitle": "Software engineering with AI",
     "aiText": "I hold a degree as a Software Analysis and Development technologist and I am finishing my Software Analysis and Development engineering degree. I use AI as an engineering tool, not a shortcut: I specify before building (Spec-Driven Development), write tests first and review every delivery, keeping technical rigour and authorship of the code. That is what I teach in my mentoring.",
@@ -65,31 +67,6 @@
   },
   "tech": {
     "label": "Technologies used across my projects"
-  },
-  "contact": {
-    "title": "Anything in mind?",
-    "text": "Pick what you need and message me on WhatsApp. I will get back to you.",
-    "cta": "Get a quote",
-    "plans": {
-      "site": {
-        "tag": "To sell",
-        "name": "Website",
-        "desc": "A site that explains what you offer, earns trust and turns visits into customers.",
-        "message": "Hi David, I'd like a quote for a website."
-      },
-      "app": {
-        "tag": "To run",
-        "name": "Web platform",
-        "desc": "Dashboards, client portals and internal tools built around how your business actually works.",
-        "message": "Hi David, I'd like a quote for a web platform."
-      },
-      "auto": {
-        "tag": "To save time",
-        "name": "Automation",
-        "desc": "Repetitive tasks, reports and tools connected so they run without you.",
-        "message": "Hi David, I'd like a quote for an automation."
-      }
-    }
   },
   "whatsapp": {
     "label": "Chat with David on WhatsApp",
