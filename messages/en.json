@@ -43,7 +43,11 @@
     "navLabel": "Sections",
     "featured": "Featured",
     "projects": "Projects",
-    "contact": "Get a quote"
+    "contact": "Get a quote",
+    "services": "What I do",
+    "certificates": "Certificates",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu"
   },
   "nav": {
     "backToGallery": "Back to gallery"

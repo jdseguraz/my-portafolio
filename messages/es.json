@@ -43,7 +43,11 @@
     "navLabel": "Secciones",
     "featured": "Destacados",
     "projects": "Proyectos",
-    "contact": "Cotizar"
+    "contact": "Cotizar",
+    "services": "Lo que hago",
+    "certificates": "Certificados",
+    "menuOpen": "Abrir menú",
+    "menuClose": "Cerrar menú"
   },
   "nav": {
     "backToGallery": "Volver a la galería"

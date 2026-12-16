@@ -4,6 +4,7 @@
  *
  * Renders the global public header: Logo (left), quick section links (centre),
  * LocaleSwitcher + ThemeToggle (right). Sticky, so the links are always at hand.
+ * On small screens the links move into a hamburger menu (MobileMenu).
  * Lives inside NextIntlClientProvider in [locale]/layout.tsx so client sub-components
  * (LocaleSwitcher, ThemeToggle) have access to the intl context.
  */
@@ -11,6 +12,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import Logo from '@/components/Logo';
 import LocaleSwitcher from '@/components/locale-switcher';
 import ThemeToggle from '@/components/theme-toggle';
+import MobileMenu from '@/components/MobileMenu';
 
 export default async function PublicHeader() {
   const t = await getTranslations('header');
@@ -29,6 +31,16 @@ export default async function PublicHeader() {
       <div className="flex items-center gap-2 sm:gap-3">
         <LocaleSwitcher />
         <ThemeToggle />
+        <MobileMenu
+          links={[
+            { href: `/${locale}#featured`, label: t('featured') },
+            { href: `/${locale}#services`, label: t('services') },
+            { href: `/${locale}#work`, label: t('projects') },
+            { href: `/${locale}#certificates`, label: t('certificates') },
+          ]}
+          cta={{ href: `/${locale}#services`, label: t('contact') }}
+          labels={{ open: t('menuOpen'), close: t('menuClose'), nav: t('navLabel') }}
+        />
       </div>
     </header>
   );
