@@ -111,7 +111,10 @@ html { scroll-padding-top: 72px; }
 }
 @media (min-width: 1024px) {
   .jd-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, .85fr); padding: 32px 40px 16px; }
-  /* Light theme shows the white-shirt portrait, dark theme the black-shirt one. */
+  .jd-hero-left { grid-column: 1; }
+  .jd-hero-right { grid-column: 3; }
+}
+/* Light theme shows the white-shirt portrait, dark theme the black-shirt one, at every size. */
 .jd-hero-portrait.has-light .jd-portrait-dark { display: none; }
 .dark .jd-hero-portrait.has-light .jd-portrait-dark { display: block; }
 .dark .jd-hero-portrait.has-light .jd-portrait-light { display: none; }
@@ -123,9 +126,6 @@ html { scroll-padding-top: 72px; }
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 .jd-hero-motto { padding: 8px 12px; }
-.jd-hero-left { grid-column: 1; }
-  .jd-hero-right { grid-column: 3; }
-}
 .jd-hero-backdrop {
   position: absolute; z-index: -2; inset: 4% 0 auto; text-align: center; pointer-events: none; user-select: none;
   font: 400 clamp(88px, 21vw, 340px)/.82 var(--font-display), Impact, sans-serif; letter-spacing: -.01em;
