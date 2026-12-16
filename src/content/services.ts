@@ -3,6 +3,13 @@
  * behind it. Shown before "All projects".
  * Bilingual text lives here (not in messages/) because each entry carries its own data.
  */
+/**
+ * Shows the numbered service offers, their quote buttons and the "Quote" links in the
+ * header and footer. Off for now: only the AI engineering block is shown. Set to true to
+ * bring them back.
+ */
+export const serviceOffersVisible = false;
+
 export type ServiceKey = 'web' | 'apps' | 'automation' | 'ai';
 
 export interface Service {

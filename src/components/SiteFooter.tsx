@@ -6,6 +6,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { profile, siteUrl } from '@/lib/profile';
 import { whatsappUrl } from '@/lib/contact/quote';
+import { serviceOffersVisible } from '@/content/services';
 import GitHubIcon from '@/components/icons/GitHubIcon';
 import LinkedInIcon from '@/components/icons/LinkedInIcon';
 import GmailIcon from '@/components/icons/GmailIcon';
@@ -66,7 +67,7 @@ export default async function SiteFooter() {
 
         <nav aria-label={t('navLabel')} className="jd-footer-nav">
           <a href={`/${locale}#work`}>{t('work')}</a>
-          <a href={`/${locale}#services`}>{t('contact')}</a>
+          {serviceOffersVisible && <a href={`/${locale}#services`}>{t('contact')}</a>}
           <a href={`mailto:${profile.email}`}>{profile.email}</a>
         </nav>
 

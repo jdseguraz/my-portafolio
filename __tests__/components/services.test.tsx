@@ -14,8 +14,19 @@ const labels = {
 const WHATSAPP = '573015771864';
 
 describe('ServicesSection', () => {
+  it('shows only the AI block, titled as the section, while the offers are hidden', () => {
+    render(<ServicesSection locale="es" whatsapp={WHATSAPP} labels={labels} showOffers={false} />);
+    const section = screen.getByRole('region', { name: 'Desarrollo con IA' });
+    expect(within(section).getByRole('heading', { level: 2, name: 'Desarrollo con IA' })).toBeInTheDocument();
+    expect(screen.queryByText('Lo que hago')).not.toBeInTheDocument();
+    expect(screen.queryByText('¿Tienes algo en mente?')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getAllByText((_, el) => el?.tagName === 'STRONG')).toHaveLength(aiSkills.length);
+  });
+
   it('lists every service with its title and items in the page language', () => {
-    render(<ServicesSection locale="es" whatsapp={WHATSAPP} labels={labels} />);
+    render(<ServicesSection locale="es" whatsapp={WHATSAPP} labels={labels} showOffers />);
     for (const s of services) {
       const card = screen.getByRole('heading', { level: 3, name: s.title.es }).closest('li')!;
       for (const item of s.items.es) expect(within(card).getByText(item)).toBeInTheDocument();
@@ -44,7 +55,7 @@ describe('ServicesSection', () => {
   });
 
   it('lets the visitor quote each service on WhatsApp with that service already written', () => {
-    render(<ServicesSection locale="es" whatsapp={WHATSAPP} labels={labels} />);
+    render(<ServicesSection locale="es" whatsapp={WHATSAPP} labels={labels} showOffers />);
     expect(screen.getByText('¿Tienes algo en mente?')).toBeInTheDocument();
     for (const s of services) {
       const card = screen.getByRole('heading', { level: 3, name: s.title.es }).closest('li')!;

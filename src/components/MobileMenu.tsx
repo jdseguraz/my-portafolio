@@ -15,7 +15,8 @@ interface MenuLink {
 
 interface MobileMenuProps {
   links: MenuLink[];
-  cta: MenuLink;
+  /** Highlighted last link; omitted while the quote offers are hidden. */
+  cta?: MenuLink;
   labels: { open: string; close: string; nav: string };
 }
 
@@ -49,7 +50,7 @@ export default function MobileMenu({ links, cta, labels }: MobileMenuProps) {
           {links.map((l) => (
             <a key={l.href + l.label} href={l.href} onClick={close}>{l.label}</a>
           ))}
-          <a href={cta.href} className="jd-menu-cta" onClick={close}>{cta.label}</a>
+          {cta && <a href={cta.href} className="jd-menu-cta" onClick={close}>{cta.label}</a>}
         </nav>
       )}
     </>

@@ -276,7 +276,7 @@ html { scroll-padding-top: 72px; }
     color-mix(in srgb, var(--foreground) 3%, var(--background));
 }
 @media (min-width: 1024px) { .jd-ai { grid-template-columns: minmax(0, .8fr) minmax(0, 1.6fr); align-items: center; } }
-.jd-ai-head h3 { font: 400 clamp(26px, 2.6vw, 36px)/1 var(--font-display), Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em; }
+.jd-ai-head h2, .jd-ai-head h3 { font: 400 clamp(26px, 2.6vw, 36px)/1 var(--font-display), Impact, sans-serif; text-transform: uppercase; letter-spacing: .01em; }
 .jd-ai-head p { margin-top: 10px; font-size: 14.5px; line-height: 1.6; color: var(--jd-mute); max-width: 46ch; }
 .jd-ai-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .jd-ai-skills li {

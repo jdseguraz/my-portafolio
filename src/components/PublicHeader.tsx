@@ -13,6 +13,7 @@ import Logo from '@/components/Logo';
 import LocaleSwitcher from '@/components/locale-switcher';
 import ThemeToggle from '@/components/theme-toggle';
 import MobileMenu from '@/components/MobileMenu';
+import { serviceOffersVisible } from '@/content/services';
 
 export default async function PublicHeader() {
   const t = await getTranslations('header');
@@ -26,7 +27,9 @@ export default async function PublicHeader() {
       <nav aria-label={t('navLabel')} className="jd-header-nav">
         <a href={`/${locale}#featured`}>{t('featured')}</a>
         <a href={`/${locale}#work`}>{t('projects')}</a>
-        <a href={`/${locale}#services`} className="jd-header-cta">{t('contact')}</a>
+        {serviceOffersVisible
+          ? <a href={`/${locale}#services`} className="jd-header-cta">{t('contact')}</a>
+          : <a href={`/${locale}#services`}>{t('services')}</a>}
       </nav>
       <div className="flex items-center gap-2 sm:gap-3">
         <LocaleSwitcher />
@@ -38,7 +41,7 @@ export default async function PublicHeader() {
             { href: `/${locale}#work`, label: t('projects') },
             { href: `/${locale}#certificates`, label: t('certificates') },
           ]}
-          cta={{ href: `/${locale}#services`, label: t('contact') }}
+          cta={serviceOffersVisible ? { href: `/${locale}#services`, label: t('contact') } : undefined}
           labels={{ open: t('menuOpen'), close: t('menuClose'), nav: t('navLabel') }}
         />
       </div>

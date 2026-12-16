@@ -36,6 +36,14 @@ describe('MobileMenu', () => {
     ]);
   });
 
+  it('shows only the section links when there is no quote button', () => {
+    render(<MobileMenu links={props.links} labels={props.labels} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    const nav = screen.getByRole('navigation', { name: 'Secciones' });
+    expect(nav.querySelectorAll('a')).toHaveLength(props.links.length);
+    expect(nav.querySelector('.jd-menu-cta')).toBeNull();
+  });
+
   it('closes when a link is chosen, with Escape, or with the button again', () => {
     render(<MobileMenu {...props} />);
     fireEvent.click(screen.getByRole('button', { name: 'Abrir menú' }));
