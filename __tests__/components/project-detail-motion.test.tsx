@@ -11,7 +11,7 @@
  *  - Assert structural rendering: 3 sections, 2 sections, descriptionNode, priority, tags.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 
 // ---------------------------------------------------------------------------
@@ -295,5 +295,39 @@ describe('ProjectDetailMotion — tags', () => {
     render(<ProjectDetailMotion {...defaultProps} tags={[]} />);
     expect(screen.queryByText('React')).not.toBeInTheDocument();
     expect(screen.queryByText('TypeScript')).not.toBeInTheDocument();
+  });
+});
+
+describe('ProjectDetailMotion — inspector and viewer', () => {
+  it('lists known technologies under the stack and the rest as plain tags', async () => {
+    const { default: ProjectDetailMotion } = await getComponent();
+    render(<ProjectDetailMotion {...defaultProps} tags={['React 19', 'Freelance']} labels={{ stack: 'Stack', tags: 'Tags' }} />);
+    const stackGroup = screen.getByRole('heading', { level: 3, name: 'Stack' }).parentElement!;
+    const tagsGroup = screen.getByRole('heading', { level: 3, name: 'Tags' }).parentElement!;
+    expect(stackGroup).toHaveTextContent('React');
+    expect(stackGroup).not.toHaveTextContent('Freelance');
+    expect(tagsGroup).toHaveTextContent('Freelance');
+  });
+
+  it('opens the cover in a full-screen viewer and closes it with Escape', async () => {
+    const { default: ProjectDetailMotion } = await getComponent();
+    render(<ProjectDetailMotion {...defaultProps} coverUrl="https://cdn.example.com/cover.jpg" />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /View full size: My Project$/ }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/cover.jpg');
+    expect(dialog).toHaveTextContent('1 / 3');
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(screen.getByRole('dialog').querySelector('img')).toHaveAttribute('src', 'https://cdn.example.com/img1.jpg');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('gives priority to the cover, not the gallery, when a cover is shown', async () => {
+    const { default: ProjectDetailMotion } = await getComponent();
+    render(<ProjectDetailMotion {...defaultProps} coverUrl="https://cdn.example.com/cover.jpg" />);
+    const [cover, first] = screen.getAllByRole('img');
+    expect(cover).toHaveAttribute('data-priority', 'true');
+    expect(first).not.toHaveAttribute('data-priority', 'true');
   });
 });

@@ -3,9 +3,8 @@
  * FR-132–FR-163, ADR-53, ADR-54, ADR-60, NFR-32, NFR-37
  * FR-180, FR-183, FR-185, FR-191 — extended metadata + cached fetcher + W-01 cleanup.
  *
- * Server Component. ISR (revalidate=60). Fetches published project by slug.
- * Both generateMetadata AND the page body use getPublishedProjectBySlug(slug)
- * from the SAME module path — React.cache() deduplicates to ONE DB query (NFR-40).
+ * Server Component, built statically for every project in the local catalog
+ * (src/content/projects). Unknown or draft slugs 404.
  * Renders Markdown server-side and passes as React-node prop to ProjectDetailMotion.
  * Zero react-markdown / remark-gfm / rehype-highlight in the client bundle (NFR-32).
  */
@@ -14,15 +13,18 @@ import { notFound } from 'next/navigation';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { getLocalizedField } from '@/lib/i18n/fallback';
 import { profile } from '@/lib/profile';
-import { getPublishedProjectBySlug } from '@/lib/projects/fetch';
+import { getAllProjects, getProjectBySlug } from '@/lib/projects/catalog';
+import { routing } from '@/i18n/routing';
 import { buildAlternates } from '@/lib/seo/alternates';
 import ProjectDetailMotion from '@/components/ProjectDetailMotion';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 
-// ISR — consistent with index page strategy (NFR-37, FR-121 carry-forward)
-export const revalidate = 60;
+/** Every project page is built ahead of time from the local catalog. */
+export function generateStaticParams() {
+  return routing.locales.flatMap((locale) => getAllProjects().map((p) => ({ locale, slug: p.slug })));
+}
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -30,12 +32,12 @@ type Props = {
 
 /**
  * generateMetadata — extended with alternates, openGraph, twitter (FR-180).
- * Shares getPublishedProjectBySlug with the page body via React.cache() (FR-185).
- * Returns {} for missing/unpublished projects — page body handles 404.
+ * Reads the same local catalog as the page body.
+ * Returns {} for missing or draft projects — page body handles 404.
  */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const project = await getPublishedProjectBySlug(slug);
+  const project = getProjectBySlug(slug);
 
   if (!project) return {};
 
@@ -78,10 +80,7 @@ export default async function ProjectDetailPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  // Same cached fetcher as generateMetadata — React.cache() deduplicates the DB query
-  const project = await getPublishedProjectBySlug(slug);
-
-  // .eq('published', true) is defense-in-depth; null on miss or unpublished.
+  const project = getProjectBySlug(slug);
   if (!project) notFound();
 
   // Translations — two namespace calls to preserve stub test contract (ADR-61)
@@ -117,12 +116,23 @@ export default async function ProjectDetailPage({ params }: Props) {
       tags={project.tags ?? []}
       descriptionNode={descriptionNode}
       galleryUrls={galleryUrls}
+      coverUrl={project.cover_image_url}
       backLinkLabel={tNav('backToGallery')}
       galleryHeading={tGallery('heading')}
       liveUrl={project.live_url}
       liveLinkLabel={tProject('visitSite')}
       repoUrl={project.repo_url}
       repoLinkLabel={tProject('viewSource')}
+      labels={{
+        stack: tProject('stack'),
+        tags: tProject('tags'),
+        links: tProject('links'),
+        images: tProject('images'),
+        expand: tProject('expand'),
+        close: tProject('close'),
+        prev: tProject('prev'),
+        next: tProject('next'),
+      }}
     />
   );
 }

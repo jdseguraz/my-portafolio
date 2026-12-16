@@ -4,7 +4,7 @@
  * Strict TDD — RED phase: page.tsx does not exist yet.
  *
  * Strategy:
- *  - Mock @/lib/supabase/server.createClient with a chainable mock.
+ *  - Mock @/lib/projects/catalog to drive getProjectBySlug.
  *  - Mock next/navigation.notFound to throw a sentinel error.
  *  - Mock next-intl/server for translations.
  *  - Mock @/i18n/navigation Link component.
@@ -52,17 +52,13 @@ vi.mock('../../src/i18n/navigation', () => ({
 }));
 
 // ---------------------------------------------------------------------------
-// Mock: @/lib/supabase/server with chainable builder
+// Mock: @/lib/projects/catalog — local catalog
 // ---------------------------------------------------------------------------
-const mockMaybeSingle = vi.fn();
-const mockEqPublished = vi.fn(() => ({ maybeSingle: mockMaybeSingle }));
-const mockEqSlug = vi.fn(() => ({ eq: mockEqPublished }));
-const mockSelectAll = vi.fn(() => ({ eq: mockEqSlug }));
-const mockFrom = vi.fn(() => ({ select: mockSelectAll }));
-const mockCreateClient = vi.fn(() => Promise.resolve({ from: mockFrom }));
+const mockGetProjectBySlug = vi.fn();
 
-vi.mock('../../src/lib/supabase/server', () => ({
-  createClient: () => mockCreateClient(),
+vi.mock('../../src/lib/projects/catalog', () => ({
+  getProjectBySlug: (slug: string) => mockGetProjectBySlug(slug),
+  getAllProjects: () => [],
 }));
 
 // ---------------------------------------------------------------------------
@@ -118,7 +114,7 @@ beforeEach(() => {
 describe('ProjectDetailStub — /[locale]/projects/[slug]', () => {
   describe('BDD Scenario 12 — published slug renders correctly', () => {
     beforeEach(() => {
-      mockMaybeSingle.mockResolvedValue({ data: publishedProject, error: null });
+      mockGetProjectBySlug.mockReturnValue(publishedProject);
     });
 
     it('renders the localized title (EN)', async () => {
@@ -168,7 +164,7 @@ describe('ProjectDetailStub — /[locale]/projects/[slug]', () => {
 
   describe('BDD Scenario 14 — missing slug triggers notFound', () => {
     beforeEach(() => {
-      mockMaybeSingle.mockResolvedValue({ data: null, error: null });
+      mockGetProjectBySlug.mockReturnValue(null);
     });
 
     it('calls notFound() when project data is null', async () => {
@@ -182,8 +178,8 @@ describe('ProjectDetailStub — /[locale]/projects/[slug]', () => {
 
   describe('BDD Scenario 13 — unpublished slug filtered by query triggers notFound', () => {
     beforeEach(() => {
-      // .eq('published', true) means unpublished rows return null from maybeSingle
-      mockMaybeSingle.mockResolvedValue({ data: null, error: null });
+      // Drafts are left out of the catalog, so their slug resolves to null
+      mockGetProjectBySlug.mockReturnValue(null);
     });
 
     it('calls notFound() when published=false row is not returned (filtered by query)', async () => {

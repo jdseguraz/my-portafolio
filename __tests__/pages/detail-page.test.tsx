@@ -5,8 +5,7 @@
  * Strict TDD.
  *
  * Strategy:
- *  - Mock @/lib/projects/fetch to provide getPublishedProjectBySlug.
- *  - Mock @/lib/supabase/server.createClient (kept for compatibility — page no longer calls it directly).
+ *  - Mock @/lib/projects/catalog to provide getProjectBySlug.
  *  - Mock next/navigation.notFound to throw sentinel 'NEXT_NOT_FOUND'.
  *  - Mock next/image as <img> preserving src, alt, priority as data-attr.
  *  - Mock @/i18n/navigation Link as plain <a>.
@@ -146,27 +145,13 @@ vi.mock('motion/react', () => ({
 }));
 
 // ---------------------------------------------------------------------------
-// Mock: @/lib/supabase/server with chainable builder
+// Mock: @/lib/projects/catalog — local catalog (used by page + generateMetadata)
 // ---------------------------------------------------------------------------
-const mockMaybeSingle = vi.fn();
-const mockEqPublished = vi.fn(() => ({ maybeSingle: mockMaybeSingle }));
-const mockEqSlug = vi.fn(() => ({ eq: mockEqPublished }));
-const mockSelect = vi.fn(() => ({ eq: mockEqSlug }));
-const mockFrom = vi.fn(() => ({ select: mockSelect }));
-const mockCreateClient = vi.fn(() => Promise.resolve({ from: mockFrom }));
+const mockGetProjectBySlug = vi.fn();
 
-vi.mock('../../src/lib/supabase/server', () => ({
-  createClient: () => mockCreateClient(),
-}));
-
-// ---------------------------------------------------------------------------
-// Mock: @/lib/projects/fetch — Fase 5 cached fetcher (used by page + generateMetadata)
-// ---------------------------------------------------------------------------
-const mockGetPublishedProjectBySlug = vi.fn();
-
-vi.mock('../../src/lib/projects/fetch', () => ({
-  getPublishedProjectBySlug: (slug: string) => mockGetPublishedProjectBySlug(slug),
-  getAllPublishedProjects: vi.fn().mockResolvedValue([]),
+vi.mock('../../src/lib/projects/catalog', () => ({
+  getProjectBySlug: (slug: string) => mockGetProjectBySlug(slug),
+  getAllProjects: () => [],
 }));
 
 // ---------------------------------------------------------------------------
@@ -244,10 +229,8 @@ const baseProject = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockUseReducedMotion.mockReturnValue(false);
-  // Default: project found with baseProject data (legacy supabase mock — kept for compat)
-  mockMaybeSingle.mockResolvedValue({ data: { ...baseProject }, error: null });
   // Default: Fase 5 cached fetcher mock
-  mockGetPublishedProjectBySlug.mockResolvedValue({ ...baseProject });
+  mockGetProjectBySlug.mockReturnValue({ ...baseProject });
   // Default: translations via no-namespace call
   mockGetTranslations.mockResolvedValue(makeT('en'));
 });
@@ -322,8 +305,7 @@ describe('detail-page — Markdown rich render (Scenario 1 & 2)', () => {
 describe('detail-page — Locale fallback for description (Scenario 3 / FR-150)', () => {
   it('renders description_es content when description_en is empty and locale=en', async () => {
     const projectData = { ...baseProject, description_en: '', description_es: '## ES heading' };
-    mockMaybeSingle.mockResolvedValue({ data: projectData, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(projectData);
+    mockGetProjectBySlug.mockReturnValue(projectData);
     const { default: Page } = await getPage();
     const element = await Page({
       params: Promise.resolve({ locale: 'en', slug: 'test-project' }),
@@ -362,8 +344,7 @@ describe('detail-page — Gallery non-empty (Scenario 4)', () => {
 describe('detail-page — Gallery empty array (Scenario 5)', () => {
   it('does not render gallery heading when gallery_images is empty array', async () => {
     const projectData = { ...baseProject, gallery_images: [] };
-    mockMaybeSingle.mockResolvedValue({ data: projectData, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(projectData);
+    mockGetProjectBySlug.mockReturnValue(projectData);
     const { default: Page } = await getPage();
     const element = await Page({
       params: Promise.resolve({ locale: 'en', slug: 'test-project' }),
@@ -374,8 +355,7 @@ describe('detail-page — Gallery empty array (Scenario 5)', () => {
 
   it('does not render gallery images when gallery_images is empty array', async () => {
     const projectData = { ...baseProject, gallery_images: [] };
-    mockMaybeSingle.mockResolvedValue({ data: projectData, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(projectData);
+    mockGetProjectBySlug.mockReturnValue(projectData);
     const { default: Page } = await getPage();
     const element = await Page({
       params: Promise.resolve({ locale: 'en', slug: 'test-project' }),
@@ -389,8 +369,7 @@ describe('detail-page — Gallery empty array (Scenario 5)', () => {
 describe('detail-page — Gallery null (Scenario 6)', () => {
   it('does not render gallery heading when gallery_images is null', async () => {
     const projectData = { ...baseProject, gallery_images: null };
-    mockMaybeSingle.mockResolvedValue({ data: projectData, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(projectData);
+    mockGetProjectBySlug.mockReturnValue(projectData);
     const { default: Page } = await getPage();
     const element = await Page({
       params: Promise.resolve({ locale: 'en', slug: 'test-project' }),
@@ -401,14 +380,25 @@ describe('detail-page — Gallery null (Scenario 6)', () => {
 });
 
 describe('detail-page — First image priority (Scenario 7)', () => {
-  it('first gallery image has priority attribute', async () => {
+  // The cover frame is the first image on screen, so it loads first; gallery images wait.
+  it('cover image has priority attribute', async () => {
+    const { default: Page } = await getPage();
+    const element = await Page({
+      params: Promise.resolve({ locale: 'en', slug: 'test-project' }),
+    });
+    render(element as React.ReactElement);
+    const cover = document.querySelector('img[src="https://example.com/cover.jpg"]');
+    expect(cover?.getAttribute('data-priority')).toBe('true');
+  });
+
+  it('first gallery image does not have priority when a cover is shown', async () => {
     const { default: Page } = await getPage();
     const element = await Page({
       params: Promise.resolve({ locale: 'en', slug: 'test-project' }),
     });
     render(element as React.ReactElement);
     const img1 = document.querySelector('img[src="https://cdn.example.com/img1.jpg"]');
-    expect(img1?.getAttribute('data-priority')).toBe('true');
+    expect(img1?.getAttribute('data-priority')).not.toBe('true');
   });
 
   it('second gallery image does not have priority attribute', async () => {
@@ -424,8 +414,7 @@ describe('detail-page — First image priority (Scenario 7)', () => {
 
 describe('detail-page — notFound on missing slug (Scenario 8)', () => {
   it('calls notFound() when project is null', async () => {
-    mockMaybeSingle.mockResolvedValue({ data: null, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(null);
+    mockGetProjectBySlug.mockReturnValue(null);
     const { default: Page } = await getPage();
     await expect(
       Page({ params: Promise.resolve({ locale: 'en', slug: 'does-not-exist' }) })
@@ -436,8 +425,7 @@ describe('detail-page — notFound on missing slug (Scenario 8)', () => {
 
 describe('detail-page — notFound on unpublished (Scenario 9)', () => {
   it('calls notFound() when published=false (filtered by query)', async () => {
-    mockMaybeSingle.mockResolvedValue({ data: null, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(null);
+    mockGetProjectBySlug.mockReturnValue(null);
     const { default: Page } = await getPage();
     await expect(
       Page({ params: Promise.resolve({ locale: 'en', slug: 'draft-project' }) })
@@ -453,8 +441,7 @@ describe('detail-page — XSS defense (Scenario 13 / FR-149)', () => {
       description_en: "<script>alert('xss')</script> Normal text",
       description_es: '',
     };
-    mockMaybeSingle.mockResolvedValue({ data: projectData, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(projectData);
+    mockGetProjectBySlug.mockReturnValue(projectData);
     const { default: Page } = await getPage();
     const element = await Page({
       params: Promise.resolve({ locale: 'en', slug: 'test-project' }),
@@ -480,8 +467,7 @@ describe('detail-page — generateMetadata (Scenario 10 / ADR-60)', () => {
   });
 
   it('returns {} for missing project', async () => {
-    mockMaybeSingle.mockResolvedValue({ data: null, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(null);
+    mockGetProjectBySlug.mockReturnValue(null);
     const { generateMetadata } = await getPage();
     const result = await generateMetadata!({
       params: Promise.resolve({ locale: 'en', slug: 'does-not-exist' }),
@@ -492,8 +478,7 @@ describe('detail-page — generateMetadata (Scenario 10 / ADR-60)', () => {
   it('truncates description to exactly 160 chars for long subtitles', async () => {
     const longSubtitle = 'A'.repeat(200);
     const projectData = { ...baseProject, subtitle_en: longSubtitle, subtitle_es: '' };
-    mockMaybeSingle.mockResolvedValue({ data: projectData, error: null });
-    mockGetPublishedProjectBySlug.mockResolvedValue(projectData);
+    mockGetProjectBySlug.mockReturnValue(projectData);
     const { generateMetadata } = await getPage();
     const result = await generateMetadata!({
       params: Promise.resolve({ locale: 'en', slug: 'test-project' }),
