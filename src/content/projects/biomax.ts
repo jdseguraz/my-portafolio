@@ -2,6 +2,8 @@ import type { ProjectEntry } from '@/lib/projects/types';
 
 const biomax: ProjectEntry = {
   slug: 'biomax',
+  // Hidden from the site for now; remove this line to publish it again.
+  draft: true,
   title_en: 'BIO+ · Peptides, explained with science',
   title_es: 'BIO+ · Péptidos, explicados con ciencia',
   subtitle_en: 'Peptide encyclopedia and catalogue with an AI assistant and WhatsApp sales',
