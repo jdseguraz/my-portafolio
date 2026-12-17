@@ -8,6 +8,7 @@
 import type { ProjectEntry } from '@/lib/projects/types';
 import xtelarMonitor from './xtelar-monitor';
 import spaceportGuajira from './spaceport-guajira';
+import emiDispatch from './emi-dispatch';
 import biomax from './biomax';
 import loft from './loft';
 import niloPos from './nilo-pos';
@@ -32,6 +33,7 @@ import simiConcejoMedellin from './simi-concejo-medellin';
 export const projectEntries: ProjectEntry[] = [
   xtelarMonitor,
   spaceportGuajira,
+  emiDispatch,
   biomax,
   loft,
   niloPos,
